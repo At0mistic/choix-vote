@@ -4,11 +4,12 @@ Site statique en français pour explorer les effets de plusieurs modes de scruti
 
 - `index.html` : panorama théorique des élections individuelles.
 - `assemblees.html` : panorama des élections d’assemblées (repère illustratif de 500 sièges).
+- `bulletin-unique.html` : panorama du bulletin unique, de ses gains matériels et des alternatives.
 - `sandbox.html` : simulateur interactif.
 
 ## Consulter le site
 
-Ouvrez directement `index.html` dans un navigateur. Les onglets **Assemblées** et **Sandbox** mènent respectivement à `assemblees.html` et `sandbox.html`.
+Ouvrez directement `index.html` dans un navigateur. Les onglets **Assemblées**, **Bulletin unique** et **Sandbox** mènent respectivement à `assemblees.html`, `bulletin-unique.html` et `sandbox.html`.
 
 ## Vérifier les règles de dépouillement
 
