@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Configurez une population de 1 000 électeurs et comparez les résultats de plusieurs modes de scrutin.">
+    <title>Sandbox — Choix de scrutin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="election.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html#accueil" aria-label="Choix de scrutin, accueil">
+        <span class="brand-mark" aria-hidden="true">C<span>·</span></span>
+        <span>Choix de scrutin</span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="index.html#panorama">Individus</a>
+        <a href="assemblees.html">Assemblées</a>
+        <a href="sandbox.html" aria-current="page">Sandbox</a>
+      </nav>
+      <a class="header-cta" href="index.html#panorama">Voir les modes de scrutin <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="sandbox-section" id="simulation">
+        <div class="page-wrap sandbox-wrap">
+          <a class="sandbox-return" href="index.html#panorama">← Revenir au panorama théorique</a>
+          <div class="section-heading sandbox-heading">
+            <div>
+              <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Sandbox · Simulation</p>
+              <h1>Changez les règles.<br><em>Gardez les électeurs.</em></h1>
+            </div>
+            <p class="section-lead">Configurez des blocs de préférences représentant exactement 1 000 électeurs. Chaque bloc classe les candidats et leur attribue des mentions; tous les scrutins sont recalculés côte à côte.</p>
+          </div>
+
+          <div class="sandbox-toolbar">
+            <div class="sandbox-step"><span>1</span><div><strong>Vos candidats</strong><small>De 3 à 6 candidats</small></div></div>
+            <div class="toolbar-actions">
+              <label class="approval-control" for="approval-threshold">Approbation : top</label>
+              <select id="approval-threshold" aria-label="Nombre de candidats approuvés par électeur"></select>
+              <span class="approval-suffix">du classement</span>
+              <button class="button button-outline" id="add-candidate" type="button"><span aria-hidden="true">＋</span> Ajouter un candidat</button>
+            </div>
+          </div>
+          <div class="candidate-list" id="candidate-list" aria-label="Candidats"></div>
+
+          <div class="bloc-header">
+            <div class="sandbox-step"><span>2</span><div><strong>Vos blocs d’électeurs</strong><small>Un bloc = un même profil de vote</small></div></div>
+            <button class="button button-outline" id="add-bloc" type="button"><span aria-hidden="true">＋</span> Ajouter un bloc</button>
+          </div>
+          <div class="bloc-list" id="bloc-list"></div>
+
+          <div class="simulation-footer">
+            <div class="population-status" id="population-status" role="status" aria-live="polite"></div>
+            <p>Pour chaque bloc, choisissez un classement sans ex æquo et une mention par candidat.</p>
+          </div>
+          <div class="validation-message" id="validation-message" role="alert" aria-live="polite"></div>
+          <div class="results-heading">
+            <div class="sandbox-step"><span>3</span><div><strong>Résultats comparés</strong><small>Les classements sont recalculés automatiquement</small></div></div>
+            <span class="results-badge"><i></i> EN DIRECT</span>
+          </div>
+          <div class="results-grid" id="results" aria-live="polite"></div>
+          <p class="methodology-note"><strong>Comment lire :</strong> les règles du sandbox sont volontairement simplifiées. Au second tour, les électeurs reportent leur voix sur leur candidat restant préféré; les ex æquo au seuil de qualification avancent tous. En IRV, les ex æquo en dernière position sont éliminés simultanément. Pour Condorcet, la variante est Copeland, avec Borda pour départager les ex æquo. En jugement majoritaire, la mention médiane la plus basse est retenue pour un nombre pair de bulletins; une égalité persistante est départagée en retirant successivement une mention médiane. Ces conventions peuvent différer des règles électorales réelles.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-wrap footer-inner"><a class="brand brand-footer" href="index.html#accueil"><span class="brand-mark" aria-hidden="true">C<span>·</span></span><span>Choix de scrutin</span></a><p>Comprendre les règles, comparer leurs effets.</p><a href="index.html#panorama">Retour au panorama ↑</a></div>
+    </footer>
+  </body>
+</html>
