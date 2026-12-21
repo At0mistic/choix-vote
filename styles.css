@@ -239,6 +239,45 @@ select, input { color: var(--ink); }
 .score-track { height: 7px; overflow: hidden; border-radius: 8px; background: #2c493e; }
 .score-bar { height: 100%; min-width: 2px; border-radius: inherit; background: #72bb91; }
 .score-value { min-width: 34px; color: #a4b2a8; font-size: 9px; text-align: right; }
+.method-distribution { display: grid; gap: 10px; margin-top: 12px; }
+.method-round { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid #304a40; }
+.method-round:first-child { padding-top: 0; border-top: 0; }
+.method-round-label { color: #91a39a; font-size: 8px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.method-round-eliminated { margin: 0; color: #91a39a; font-size: 8px; }
+.approval-distribution,
+.borda-distribution { display: grid; gap: 10px; margin-top: 12px; }
+.approval-row,
+.borda-row { display: grid; gap: 4px; }
+.approval-head,
+.borda-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.approval-name,
+.borda-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.approval-name b,
+.borda-name b { overflow: hidden; color: #dfe9e2; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.approval-head > span:last-child,
+.borda-head > span:last-child { color: #91a39a; font-size: 8px; white-space: nowrap; }
+.approval-avatar,
+.borda-avatar { width: 15px; height: 15px; flex: 0 0 15px; border-radius: 50%; }
+.approval-track,
+.borda-track { display: flex; height: 10px; overflow: hidden; border-radius: 7px; background: #2c493e; }
+.approval-approved,
+.borda-segment { height: 100%; min-width: 0; }
+.approval-unapproved { flex: 1; background: #3e574d; }
+.borda-legend { display: flex; flex-wrap: wrap; gap: 5px 9px; margin: 2px 0 0; color: #91a39a; font-size: 7px; }
+.borda-legend span { display: inline-flex; align-items: center; gap: 3px; }
+.borda-legend i { width: 6px; height: 6px; border-radius: 50%; }
+.pairwise-scroll { margin-top: 12px; overflow-x: auto; }
+.pairwise-table { width: 100%; min-width: 330px; border-collapse: collapse; table-layout: fixed; }
+.pairwise-table caption { padding-bottom: 7px; color: #91a39a; font-size: 7px; text-align: left; }
+.pairwise-table th,
+.pairwise-table td { border: 1px solid #304a40; text-align: center; }
+.pairwise-table th { padding: 5px 3px; color: #dfe9e2; font-size: 7px; font-weight: 700; }
+.pairwise-table td { padding: 6px 2px; color: #5d6d64; font-size: 8px; font-weight: 700; }
+.pairwise-candidate-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pairwise-cell.is-win { background: #d7efe2; color: #286c4c; }
+.pairwise-cell.is-loss { background: #f5ddd7; color: #8a4137; }
+.pairwise-cell.is-tie { background: #edf0e9; color: #67756d; }
+.pairwise-cell.is-diagonal { background: #203931; color: #91a39a; }
 .majority-distribution { display: grid; gap: 10px; margin-top: 12px; }
 .majority-row { display: grid; gap: 4px; }
 .majority-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }

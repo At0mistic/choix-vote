@@ -46,6 +46,18 @@ test("le seuil d’approbation change bien les candidats approuvés", () => {
   assert.deepEqual(countElectionMethods(candidates, blocs, 2).approval.winners, ["b"]);
 });
 
+test("Borda expose la répartition des rangs de chaque candidat", () => {
+  const blocs = [
+    bloc("one", 600, ["a", "b", "c"]),
+    bloc("two", 400, ["b", "c", "a"]),
+  ];
+  const result = countElectionMethods(candidates, blocs, 2);
+
+  assert.deepEqual(result.borda.rankCounts.a, [600, 0, 400]);
+  assert.deepEqual(result.borda.rankCounts.b, [400, 600, 0]);
+  assert.deepEqual(result.borda.rankCounts.c, [0, 400, 600]);
+});
+
 test("le cycle de Condorcet est signalé et Copeland est départagé par Borda", () => {
   const blocs = [
     bloc("a-first", 480, ["a", "b", "c"]),

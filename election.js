@@ -150,13 +150,17 @@ function countApproval(candidates, blocs, approvalCount) {
 
 function countBorda(candidates, blocs) {
   const totals = Object.fromEntries(candidates.map(({ id }) => [id, 0]));
+  const rankCounts = Object.fromEntries(
+    candidates.map(({ id }) => [id, Array.from({ length: candidates.length }, () => 0)]),
+  );
   const lastPlaceScore = candidates.length - 1;
   for (const bloc of blocs) {
     bloc.ranking.forEach((id, rank) => {
       totals[id] += (lastPlaceScore - rank) * bloc.size;
+      rankCounts[id][rank] += bloc.size;
     });
   }
-  return totals;
+  return { totals, rankCounts };
 }
 
 function countCondorcet(candidates, blocs, bordaTotals) {
@@ -268,7 +272,8 @@ function countElectionMethods(candidates, blocs, approvalCount = 2) {
   }
 
   const firstRound = sumFirstChoices(candidates, blocs);
-  const bordaTotals = countBorda(candidates, blocs);
+  const borda = countBorda(candidates, blocs);
+  const bordaTotals = borda.totals;
   return {
     plurality: {
       winners: getWinners(firstRound, candidates.map(({ id }) => id)),
@@ -277,7 +282,11 @@ function countElectionMethods(candidates, blocs, approvalCount = 2) {
     twoRound: countTwoRound(candidates, blocs, firstRound),
     instantRunoff: countInstantRunoff(candidates, blocs),
     approval: countApproval(candidates, blocs, approvalCount),
-    borda: { winners: getWinners(bordaTotals, candidates.map(({ id }) => id)), totals: bordaTotals },
+    borda: {
+      winners: getWinners(bordaTotals, candidates.map(({ id }) => id)),
+      totals: bordaTotals,
+      rankCounts: borda.rankCounts,
+    },
     condorcet: countCondorcet(candidates, blocs, bordaTotals),
     majorityJudgment: countMajorityJudgment(candidates, blocs),
   };

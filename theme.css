@@ -293,12 +293,64 @@
 }
 .score-track { background: var(--simulation-border-soft); }
 .score-bar { background: var(--simulation-accent); }
+.method-round { border-color: var(--simulation-border-soft); }
+.method-round-label,
+.method-round-eliminated,
+.approval-head > span:last-child,
+.borda-head > span:last-child,
+.borda-legend,
+.pairwise-table caption {
+  color: var(--simulation-muted);
+}
+.approval-name b,
+.borda-name b,
+.pairwise-table th {
+  color: var(--simulation-text);
+}
+.approval-track,
+.borda-track {
+  background: var(--simulation-border-soft);
+}
+.approval-unapproved { background: var(--simulation-border); }
+.pairwise-table th,
+.pairwise-table td {
+  border-color: var(--simulation-border-soft);
+}
+.pairwise-cell.is-diagonal {
+  background: var(--simulation-soft);
+  color: var(--simulation-muted);
+}
+.pairwise-cell.is-win {
+  background: #d7efe2;
+  color: #286c4c;
+}
+.pairwise-cell.is-loss {
+  background: #f5ddd7;
+  color: #8a4137;
+}
+.pairwise-cell.is-tie {
+  background: #edf0e9;
+  color: #67756d;
+}
 .majority-row-head span { color: var(--simulation-text); }
 .majority-row-head b { color: var(--simulation-muted); }
 .majority-track { background: var(--simulation-border-soft); }
 .majority-marker { background: var(--simulation-text); }
 .majority-note { color: var(--simulation-muted); }
 .majority-note span { background: var(--simulation-text); }
+
+:root[data-theme="dark"] .pairwise-cell.is-win {
+  background: #254d3d;
+  color: #bde3cb;
+}
+:root[data-theme="dark"] .pairwise-cell.is-loss {
+  background: #543b35;
+  color: #f2b9ad;
+}
+:root[data-theme="dark"] .pairwise-cell.is-tie {
+  background: #344840;
+  color: #c7d2cc;
+}
 .population-legend button:hover,
 .population-legend button[aria-pressed="true"] {
   border-color: var(--simulation-accent);
