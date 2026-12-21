@@ -23,6 +23,7 @@ let comparisonSnapshot = null;
 let selectedPopulationBlocId = null;
 let nextCandidateId = 1;
 let nextBlocId = 1;
+const expandedBlocIds = new Set();
 const collapsedResultMethods = new Set([
   "plurality",
   "twoRound",
@@ -181,6 +182,7 @@ function renderApprovalOptions() {
 
 function renderBlocs() {
   blocList.innerHTML = blocs.map((bloc, blocIndex) => {
+    const expanded = expandedBlocIds.has(bloc.id);
     const rankOptions = (selectedRank) => candidates.map((_, index) => `
       <option value="${index + 1}" ${selectedRank === index + 1 ? "selected" : ""}>${index + 1}${index === 0 ? "er" : "e"}</option>
     `).join("");
@@ -203,12 +205,17 @@ function renderBlocs() {
         <div class="bloc-card-head">
           <label for="bloc-name-${bloc.id}"><input id="bloc-name-${bloc.id}" type="text" maxlength="36" value="${escapeHtml(bloc.name)}" data-bloc-name="${bloc.id}" aria-label="Nom du bloc ${blocIndex + 1}"></label>
           <label class="bloc-size" for="bloc-size-${bloc.id}"><input id="bloc-size-${bloc.id}" type="number" min="0" max="${VOTER_COUNT}" step="1" value="${bloc.size}" data-bloc-size="${bloc.id}" aria-label="Effectif du bloc ${blocIndex + 1}"><span>électeurs</span></label>
+          <button class="result-toggle" type="button" data-toggle-bloc="${bloc.id}" data-bloc-label="${escapeHtml(bloc.name)}" aria-expanded="${expanded}" aria-controls="bloc-details-${bloc.id}" aria-label="${expanded ? "Plier" : "Déplier"} les préférences du bloc ${escapeHtml(bloc.name)}">
+            <span class="result-toggle-arrow" aria-hidden="true"></span>
+          </button>
           <button class="remove-button" type="button" data-remove-bloc="${bloc.id}" aria-label="Supprimer le bloc ${escapeHtml(bloc.name)}">×</button>
         </div>
-        <table class="bloc-table">
-          <thead><tr><th scope="col">Candidat</th><th scope="col">Rang</th><th scope="col">Mention</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
+        <div class="bloc-details" id="bloc-details-${bloc.id}" ${expanded ? "" : "hidden"}>
+          <table class="bloc-table">
+            <thead><tr><th scope="col">Candidat</th><th scope="col">Rang</th><th scope="col">Mention</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </article>
     `;
   }).join("");
@@ -681,6 +688,20 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const toggleBloc = event.target.closest?.("[data-toggle-bloc]");
+  if (toggleBloc) {
+    const blocId = toggleBloc.dataset.toggleBloc;
+    const details = document.querySelector(`#bloc-details-${blocId}`);
+    if (!details) return;
+    const expanded = toggleBloc.getAttribute("aria-expanded") === "true";
+    if (expanded) expandedBlocIds.delete(blocId);
+    else expandedBlocIds.add(blocId);
+    toggleBloc.setAttribute("aria-expanded", String(!expanded));
+    toggleBloc.setAttribute("aria-label", `${expanded ? "Déplier" : "Plier"} les préférences du bloc ${toggleBloc.dataset.blocLabel}`);
+    details.hidden = expanded;
+    return;
+  }
+
   const toggleButton = event.target.closest?.("[data-toggle-result]");
   if (toggleButton) {
     const methodKey = toggleButton.dataset.toggleResult;
