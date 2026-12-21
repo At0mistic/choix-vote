@@ -29,3 +29,20 @@ test("la base France est datée, sourcée et clairement décrite comme illustrat
   assert.match(france.sourceUrl, /^https:\/\/www\.archives-resultats-elections\.interieur\.gouv\.fr\/resultats\/europeennes2024\//);
   assert.match(france.assumptions, /reconstruction pédagogique/);
 });
+
+test("le scénario présidentiel 2027 reprend la source IFOP et ses parts publiées", () => {
+  const presidentielle = SCENARIOS.find(({ id }) => id === "france-2027-presidentielle");
+
+  assert.ok(presidentielle);
+  assert.equal(presidentielle.sourceDate, "16 décembre 2026");
+  assert.equal(
+    presidentielle.sourceUrl,
+    "https://www.ifopgroup.com/wp-content/uploads/2026/12/123025-resultats-ensemble.pdf",
+  );
+  assert.match(presidentielle.sourceName, /IFOP pour LCI, Le Figaro et Sud Radio/);
+  assert.match(presidentielle.assumptions, /hypothèse A/);
+  assert.deepEqual(
+    presidentielle.blocs.map(({ size }) => size),
+    [315, 190, 170, 115, 60, 150],
+  );
+});
