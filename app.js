@@ -345,6 +345,11 @@ function snapshotState() {
 
 function toggleComparison() {
   if (!comparisonSnapshot) {
+    const errors = validateProfile(candidates, blocs);
+    if (errors.length > 0) {
+      comparisonSummary.innerHTML = `<strong>Complétez la population avant de créer une comparaison.</strong>`;
+      return;
+    }
     comparisonSnapshot = snapshotState();
     compareToggleButton.textContent = "Arrêter la comparaison";
   } else {
