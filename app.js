@@ -23,6 +23,7 @@ let comparisonSnapshot = null;
 let selectedPopulationBlocId = null;
 let nextCandidateId = 1;
 let nextBlocId = 1;
+const collapsedResultMethods = new Set();
 
 const candidateList = document.querySelector("#candidate-list");
 const blocList = document.querySelector("#bloc-list");
@@ -429,16 +430,27 @@ function renderMajorityJudgmentDistribution({ gradeCounts, medians }) {
   `;
 }
 
-function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null, detailHtml = "") {
+function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null, detailHtml = "", methodKey = "") {
   const comparisonHtml = comparison
     ? `<p class="result-comparison ${comparison.changed ? "is-changed" : "is-stable"}"><span>Avant :</span> ${escapeHtml(comparison.before)} <b>→</b> ${escapeHtml(comparison.after)}</p>`
     : "";
+  const collapsed = collapsedResultMethods.has(methodKey);
   return `
     <article class="result-card ${comparison?.changed ? "has-change" : ""}">
-      <div class="result-title"><h3>${title}</h3><span>${subtitle}</span></div>
+      <div class="result-title">
+        <h3>${title}</h3>
+        <div class="result-title-meta">
+          <span>${subtitle}</span>
+          <button class="result-toggle" type="button" data-toggle-result="${methodKey}" data-result-label="${escapeHtml(title)}" aria-expanded="${!collapsed}" aria-controls="result-detail-${methodKey}" aria-label="${collapsed ? "Déplier" : "Plier"} la visualisation de ${escapeHtml(title)}">
+            <span class="result-toggle-arrow" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
       ${renderWinner(winners)}
-      ${rows.length > 0 ? renderScoreRows(rows, maximum) : ""}
-      ${detailHtml}
+      <div class="result-detail" id="result-detail-${methodKey}" ${collapsed ? "hidden" : ""}>
+        ${rows.length > 0 ? renderScoreRows(rows, maximum) : ""}
+        ${detailHtml}
+      </div>
       ${comparisonHtml}
       <p class="result-note">${note}</p>
     </article>
@@ -532,13 +544,13 @@ function renderResults() {
   const toRows = (totals) => candidates.map(({ id }) => ({ id, score: totals[id] }));
   const pluralityRows = toRows(counts.plurality.totals);
   const methodCards = [
-    resultCard("Pluralité", "1er choix", counts.plurality.winners, [], "Voix de premier choix.", null, comparisonData?.plurality, renderVoteCountDistribution(pluralityRows)),
-    resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, [], counts.twoRound.note, null, comparisonData?.twoRound, renderTwoRoundDistribution(counts.twoRound)),
-    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, [], `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`, null, comparisonData?.instantRunoff, renderInstantRunoffDistribution(counts.instantRunoff.rounds)),
-    resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, [], "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval, renderApprovalDistribution(counts.approval.totals)),
-    resultCard("Borda", "points", counts.borda.winners, [], "N − 1 points au 1er rang, puis 0 au dernier.", null, comparisonData?.borda, renderBordaDistribution(counts.borda)),
-    resultCard("Condorcet", "Copeland", counts.condorcet.winners, [], counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité.", null, comparisonData?.condorcet, renderCondorcetMatrix(counts.condorcet.pairwise)),
-    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, [], counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", null, comparisonData?.majorityJudgment, renderMajorityJudgmentDistribution(counts.majorityJudgment)),
+    resultCard("Pluralité", "1er choix", counts.plurality.winners, [], "Voix de premier choix.", null, comparisonData?.plurality, renderVoteCountDistribution(pluralityRows), "plurality"),
+    resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, [], counts.twoRound.note, null, comparisonData?.twoRound, renderTwoRoundDistribution(counts.twoRound), "twoRound"),
+    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, [], `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`, null, comparisonData?.instantRunoff, renderInstantRunoffDistribution(counts.instantRunoff.rounds), "instantRunoff"),
+    resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, [], "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval, renderApprovalDistribution(counts.approval.totals), "approval"),
+    resultCard("Borda", "points", counts.borda.winners, [], "N − 1 points au 1er rang, puis 0 au dernier.", null, comparisonData?.borda, renderBordaDistribution(counts.borda), "borda"),
+    resultCard("Condorcet", "Copeland", counts.condorcet.winners, [], counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité.", null, comparisonData?.condorcet, renderCondorcetMatrix(counts.condorcet.pairwise), "condorcet"),
+    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, [], counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", null, comparisonData?.majorityJudgment, renderMajorityJudgmentDistribution(counts.majorityJudgment), "majorityJudgment"),
   ];
   resultsElement.innerHTML = methodCards.join("");
 }
@@ -637,6 +649,7 @@ document.addEventListener("change", (event) => {
       blocList.querySelectorAll(`[data-rank-bloc="${bloc.id}"]`).forEach((select) => {
         select.value = String(bloc.ranking.indexOf(select.dataset.rankCandidate) + 1);
       });
+
       markCustom();
       renderPopulation();
       renderResults();
@@ -660,6 +673,20 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("click", (event) => {
+  const toggleButton = event.target.closest?.("[data-toggle-result]");
+  if (toggleButton) {
+    const methodKey = toggleButton.dataset.toggleResult;
+    const detail = document.querySelector(`#result-detail-${methodKey}`);
+    if (!detail) return;
+    const expanded = toggleButton.getAttribute("aria-expanded") === "true";
+    if (expanded) collapsedResultMethods.add(methodKey);
+    else collapsedResultMethods.delete(methodKey);
+    toggleButton.setAttribute("aria-expanded", String(!expanded));
+    toggleButton.setAttribute("aria-label", `${expanded ? "Déplier" : "Plier"} la visualisation de ${toggleButton.dataset.resultLabel}`);
+    detail.hidden = expanded;
+    return;
+  }
+
   const populationTarget = event.target.closest("[data-population-bloc]");
   if (populationTarget) {
     selectPopulationBloc(populationTarget.dataset.populationBloc);

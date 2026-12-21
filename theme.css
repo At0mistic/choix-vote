@@ -188,7 +188,7 @@
 .approval-control,
 .approval-suffix,
 .simulation-footer p,
-.result-title span,
+.result-title-meta > span,
 .result-note,
 .result-comparison span,
 .methodology-note {
@@ -206,6 +206,14 @@
 .winner-names,
 .score-value,
 .sandbox-step strong {
+  color: var(--simulation-text);
+}
+.result-toggle {
+  border-color: var(--simulation-border);
+  color: var(--simulation-muted);
+}
+.result-toggle:hover {
+  border-color: var(--simulation-accent);
   color: var(--simulation-text);
 }
 .sandbox-heading h1 em,

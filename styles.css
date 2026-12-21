@@ -227,7 +227,14 @@ select, input { color: var(--ink); }
 .result-card.has-change { border-color: #bda85b; }
 .result-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .result-title h3 { margin: 0; color: #f1f5ee; font-size: 12px; letter-spacing: -.03em; }
-.result-title span { color: #91a39a; font-size: 8px; text-align: right; }
+.result-title-meta > span { color: #91a39a; font-size: 8px; text-align: right; }
+.result-title-meta { display: flex; align-items: center; gap: 7px; }
+.result-toggle { width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 1px solid #49665c; border-radius: 50%; background: transparent; color: #91a39a; cursor: pointer; }
+.result-toggle:hover { border-color: #9bd6b1; color: #dfe9e2; }
+.result-toggle:focus-visible { outline: 2px solid #9bd6b1; outline-offset: 2px; }
+.result-toggle-arrow { width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); transition: transform .18s ease; }
+.result-toggle[aria-expanded="false"] .result-toggle-arrow { transform: rotate(-45deg) translate(-1px, 1px); }
+.result-detail[hidden] { display: none; }
 .result-winner { display: flex; align-items: center; gap: 7px; min-height: 24px; margin-bottom: 9px; color: #a7b7ad; font-size: 8px; }
 .winner-token { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; border-radius: 50%; color: #172a24; font-size: 8px; font-weight: 700; }
 .candidate-photo { border: 1px solid var(--candidate-color); object-fit: cover; object-position: 50% 20%; }
