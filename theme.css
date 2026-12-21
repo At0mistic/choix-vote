@@ -307,6 +307,3 @@
   .theme-toggle-label { display: none; }
   .theme-toggle { padding-inline: 9px; }
 }
-@media (max-width: 380px) {
-  .site-header nav { width: auto; flex: 1; }
-}
