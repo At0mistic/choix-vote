@@ -1,0 +1,312 @@
+:root[data-theme="light"] {
+  --surface: #fff;
+  --surface-soft: #f3f5f0;
+  --surface-tint: #e8efe7;
+  --header-bg: rgba(247, 248, 244, .94);
+  --simulation-bg: var(--paper);
+  --simulation-panel: var(--white);
+  --simulation-soft: #f3f5f0;
+  --simulation-deep: #edf2ed;
+  --simulation-border: var(--line);
+  --simulation-border-soft: #d7e0d7;
+  --simulation-text: var(--ink);
+  --simulation-muted: var(--muted);
+  --simulation-accent: var(--green);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #edf4ef;
+  --muted: #a6b5ad;
+  --paper: #0d1916;
+  --white: #172923;
+  --line: #30483f;
+  --green: #78c59a;
+  --green-dark: #95d1b0;
+  --mint: #203b33;
+  --surface: #172923;
+  --surface-soft: #1d302a;
+  --surface-tint: #203b32;
+  --header-bg: rgba(13, 25, 22, .94);
+  --simulation-bg: #142a25;
+  --simulation-panel: #1b342d;
+  --simulation-soft: #203931;
+  --simulation-deep: #142a25;
+  --simulation-border: #385249;
+  --simulation-border-soft: #304a40;
+  --simulation-text: #f6f7f2;
+  --simulation-muted: #91a39a;
+  --simulation-accent: #9bd6b1;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  min-height: 37px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+}
+.theme-toggle:hover { border-color: var(--green); }
+.theme-toggle-icon { color: var(--green); font-size: 14px; line-height: 1; }
+
+:root[data-theme="dark"] .site-header { background: var(--header-bg); border-bottom-color: var(--line); }
+:root[data-theme="dark"] .site-header nav a { color: var(--muted); }
+:root[data-theme="dark"] .site-header nav a[aria-current="page"] { color: var(--ink); }
+:root[data-theme="dark"] .header-cta,
+:root[data-theme="dark"] .hero-visual,
+:root[data-theme="dark"] .method-card,
+:root[data-theme="dark"] .assembly-visual,
+:root[data-theme="dark"] .unique-visual,
+:root[data-theme="dark"] .unique-gain,
+:root[data-theme="dark"] .unique-check-grid > div {
+  border-color: var(--line);
+  background: var(--surface);
+}
+:root[data-theme="dark"] .brand-mark,
+:root[data-theme="dark"] .button-dark {
+  background: var(--green);
+  color: #0d1916;
+}
+:root[data-theme="dark"] .brand-mark span,
+:root[data-theme="dark"] .button-dark span { color: #0d1916; }
+:root[data-theme="dark"] .stat-strip,
+:root[data-theme="dark"] .assembly-models,
+:root[data-theme="dark"] .unique-definition,
+:root[data-theme="dark"] .unique-alternatives,
+:root[data-theme="dark"] .panorama-callout,
+:root[data-theme="dark"] .assembly-context,
+:root[data-theme="dark"] .unique-context,
+:root[data-theme="dark"] .unique-political-gain,
+:root[data-theme="dark"] .unique-balance {
+  background: var(--surface-tint);
+}
+:root[data-theme="dark"] .method-featured,
+:root[data-theme="dark"] .tag-outline,
+:root[data-theme="dark"] .logic-card,
+:root[data-theme="dark"] .unique-card,
+:root[data-theme="dark"] .alternative-card,
+:root[data-theme="dark"] .unique-ballot,
+:root[data-theme="dark"] .alternative-featured {
+  border-color: var(--line);
+  background: var(--surface-soft);
+}
+:root[data-theme="dark"] .tag-outline { color: var(--muted); }
+:root[data-theme="dark"] .rule-box,
+:root[data-theme="dark"] .method-featured .rule-box,
+:root[data-theme="dark"] .unique-choice,
+:root[data-theme="dark"] .unique-gain-icon,
+:root[data-theme="dark"] .unique-political-cycle > div > span,
+:root[data-theme="dark"] .alternative-tag,
+:root[data-theme="dark"] .logic-number,
+:root[data-theme="dark"] .unique-card-number,
+:root[data-theme="dark"] .unique-check-grid > div > span {
+  background: var(--surface-tint);
+}
+:root[data-theme="dark"] .hero-intro,
+:root[data-theme="dark"] .section-lead,
+:root[data-theme="dark"] .hero-note p,
+:root[data-theme="dark"] .stat-inner span,
+:root[data-theme="dark"] .stat-inner .stat-side-note,
+:root[data-theme="dark"] .method-subtitle,
+:root[data-theme="dark"] .method-notes p,
+:root[data-theme="dark"] .rule-box p,
+:root[data-theme="dark"] .real-example,
+:root[data-theme="dark"] .panorama-callout p,
+:root[data-theme="dark"] .assembly-context,
+:root[data-theme="dark"] .unique-context,
+:root[data-theme="dark"] .logic-card > p,
+:root[data-theme="dark"] .unique-card p,
+:root[data-theme="dark"] .unique-gain p,
+:root[data-theme="dark"] .unique-political-copy p,
+:root[data-theme="dark"] .unique-balance,
+:root[data-theme="dark"] .alternative-card p,
+:root[data-theme="dark"] .unique-check-grid p,
+:root[data-theme="dark"] .sources-row > p,
+:root[data-theme="dark"] .footer-inner p,
+:root[data-theme="dark"] .footer-inner > a:last-child {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .assembly-visual-head,
+:root[data-theme="dark"] .seat-option-number,
+:root[data-theme="dark"] .seat-option small,
+:root[data-theme="dark"] .assembly-visual > p,
+:root[data-theme="dark"] .unique-visual-head,
+:root[data-theme="dark"] .unique-ballot-title,
+:root[data-theme="dark"] .unique-ballot-foot,
+:root[data-theme="dark"] .unique-visual-note,
+:root[data-theme="dark"] .unique-political-cycle small,
+:root[data-theme="dark"] .logic-equation,
+:root[data-theme="dark"] .method-number,
+:root[data-theme="dark"] .rule-label,
+:root[data-theme="dark"] .visual-topline,
+:root[data-theme="dark"] .visual-caption,
+:root[data-theme="dark"] .outcome-label,
+:root[data-theme="dark"] .visual-outcomes > div > span:last-child {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .seat-option,
+:root[data-theme="dark"] .unique-candidate,
+:root[data-theme="dark"] .unique-ballot-foot,
+:root[data-theme="dark"] .gain-result,
+:root[data-theme="dark"] .alternative-card .alternative-tradeoff,
+:root[data-theme="dark"] .logic-equation,
+:root[data-theme="dark"] .real-example,
+:root[data-theme="dark"] .hero-note,
+:root[data-theme="dark"] .site-footer {
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .seat-option b,
+:root[data-theme="dark"] .unique-candidate,
+:root[data-theme="dark"] .unique-political-cycle b,
+:root[data-theme="dark"] .alternative-tradeoff b {
+  color: var(--ink);
+}
+
+.sandbox-section {
+  background: var(--simulation-bg);
+  color: var(--simulation-text);
+}
+.sandbox-return,
+.sandbox-heading .section-lead,
+.scenario-details p,
+.scenario-details .scenario-assumptions,
+.scenario-actions label,
+.comparison-summary,
+.population-panel-head p,
+.population-inspector > span,
+.population-inspector p,
+.population-inspector li > span,
+.population-inspector li em,
+.sandbox-step small,
+.approval-control,
+.approval-suffix,
+.simulation-footer p,
+.result-title span,
+.result-note,
+.result-comparison span,
+.methodology-note {
+  color: var(--simulation-muted);
+}
+.sandbox-return:hover,
+.sandbox-heading h1,
+.scenario-panel h2,
+.population-panel h2,
+.population-inspector h3,
+.candidate-edit input,
+.bloc-card-head input,
+.bloc-table td,
+.result-title h3,
+.winner-names,
+.score-value,
+.sandbox-step strong {
+  color: var(--simulation-text);
+}
+.sandbox-heading h1 em,
+.eyebrow-light,
+.scenario-kicker,
+.scenario-source,
+.population-status.is-valid,
+.results-badge,
+.population-inspector p strong,
+.population-legend button b,
+.sandbox-step > span,
+.comparison-banner strong,
+.comparison-summary strong,
+.result-comparison b,
+.methodology-note strong {
+  color: var(--simulation-accent);
+}
+.scenario-panel,
+.population-panel,
+.candidate-edit,
+.bloc-card,
+.result-card {
+  border-color: var(--simulation-border);
+  background: var(--simulation-panel);
+}
+.scenario-actions select,
+.toolbar-actions select,
+.bloc-size input,
+.bloc-table select,
+.population-inspector,
+.population-legend button,
+.comparison-banner,
+.result-comparison {
+  border-color: var(--simulation-border);
+  background: var(--simulation-soft);
+  color: var(--simulation-text);
+}
+.population-grid {
+  border-color: var(--simulation-border-soft);
+  background: var(--simulation-deep);
+}
+.population-dot.is-empty { background: var(--simulation-border); }
+.scenario-details,
+.population-inspector li,
+.bloc-table td,
+.results-heading {
+  border-color: var(--simulation-border-soft);
+}
+.scenario-category {
+  background: var(--simulation-soft);
+  color: var(--simulation-accent);
+}
+.scenario-actions select,
+.toolbar-actions select,
+.bloc-size input,
+.bloc-table select,
+.candidate-edit input,
+.bloc-card-head input {
+  color: var(--simulation-text);
+}
+.candidate-edit input,
+.bloc-card-head input,
+.bloc-size input,
+.bloc-table select,
+.scenario-actions select,
+.toolbar-actions select {
+  border-color: var(--simulation-border-soft);
+}
+.bloc-card-head label,
+.bloc-table th,
+.scenario-actions label { color: var(--simulation-muted); }
+.button-outline {
+  border-color: var(--simulation-border);
+  color: var(--simulation-text);
+}
+.button-outline:hover {
+  border-color: var(--simulation-accent);
+  background: var(--simulation-soft);
+}
+.remove-button { color: var(--simulation-muted); }
+.remove-button:hover:not(:disabled) {
+  background: var(--simulation-soft);
+  color: var(--simulation-text);
+}
+.score-track { background: var(--simulation-border-soft); }
+.score-bar { background: var(--simulation-accent); }
+.population-legend button:hover,
+.population-legend button[aria-pressed="true"] {
+  border-color: var(--simulation-accent);
+  background: var(--simulation-panel);
+}
+.population-status { color: #dfb985; }
+.validation-message { color: #ffb79b; }
+.results-empty {
+  border-color: var(--simulation-border);
+  color: var(--simulation-muted);
+}
+
+@media (max-width: 700px) {
+  .theme-toggle-label { display: none; }
+  .theme-toggle { padding-inline: 9px; }
+}
+@media (max-width: 380px) {
+  .site-header nav { width: auto; flex: 1; }
+}
