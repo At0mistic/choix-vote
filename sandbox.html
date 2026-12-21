@@ -4,11 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Configurez une population de 1 000 électeurs et comparez les résultats de plusieurs modes de scrutin.">
-    <title>Sandbox — Choix de scrutin</title>
+    <title>Simulation — Choix de scrutin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="theme.css">
     <script src="election.js" defer></script>
     <script src="scenarios.js" defer></script>
     <script src="app.js" defer></script>
@@ -23,8 +25,12 @@
         <a href="index.html#panorama">Individus</a>
         <a href="assemblees.html">Assemblées</a>
         <a href="bulletin-unique.html">Bulletin unique</a>
-        <a href="sandbox.html" aria-current="page">Sandbox</a>
+        <a href="sandbox.html" aria-current="page">Simulation</a>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activer le mode sombre" aria-pressed="false">
+        <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span>
+        <span class="theme-toggle-label" data-theme-label>Mode sombre</span>
+      </button>
       <a class="header-cta" href="index.html#panorama">Voir les modes de scrutin <span aria-hidden="true">↗</span></a>
     </header>
 
@@ -34,7 +40,7 @@
           <a class="sandbox-return" href="index.html#panorama">← Revenir au panorama théorique</a>
           <div class="section-heading sandbox-heading">
             <div>
-              <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Sandbox · Simulation</p>
+              <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Simulation · 1 000 électeurs</p>
               <h1>Changez les règles.<br><em>Gardez les électeurs.</em></h1>
             </div>
             <p class="section-lead">Configurez des blocs de préférences représentant exactement 1 000 électeurs. Chaque bloc classe les candidats et leur attribue des mentions; tous les scrutins sont recalculés côte à côte.</p>
@@ -110,7 +116,7 @@
             <span class="results-badge"><i></i> EN DIRECT</span>
           </div>
           <div class="results-grid" id="results" aria-live="polite"></div>
-          <p class="methodology-note"><strong>Comment lire :</strong> les règles du sandbox sont volontairement simplifiées. Au second tour, les électeurs reportent leur voix sur leur candidat restant préféré; les ex æquo au seuil de qualification avancent tous. En IRV, les ex æquo en dernière position sont éliminés simultanément. Pour Condorcet, la variante est Copeland, avec Borda pour départager les ex æquo. En jugement majoritaire, la mention médiane la plus basse est retenue pour un nombre pair de bulletins; une égalité persistante est départagée en retirant successivement une mention médiane. Ces conventions peuvent différer des règles électorales réelles.</p>
+          <p class="methodology-note"><strong>Comment lire :</strong> les règles de la simulation sont volontairement simplifiées. Au second tour, les électeurs reportent leur voix sur leur candidat restant préféré; les ex æquo au seuil de qualification avancent tous. En IRV, les ex æquo en dernière position sont éliminés simultanément. Pour Condorcet, la variante est Copeland, avec Borda pour départager les ex æquo. En jugement majoritaire, la mention médiane la plus basse est retenue pour un nombre pair de bulletins; une égalité persistante est départagée en retirant successivement une mention médiane. Ces conventions peuvent différer des règles électorales réelles.</p>
         </div>
       </section>
     </main>

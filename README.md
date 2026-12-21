@@ -10,7 +10,7 @@ Site statique en français pour explorer les effets de plusieurs modes de scruti
 
 ## Consulter le site
 
-Ouvrez directement `index.html` dans un navigateur. Les onglets **Assemblées**, **Bulletin unique** et **Sandbox** mènent respectivement à `assemblees.html`, `bulletin-unique.html` et `sandbox.html`.
+Ouvrez directement `index.html` dans un navigateur. Les onglets **Assemblées**, **Bulletin unique** et **Simulation** mènent respectivement à `assemblees.html`, `bulletin-unique.html` et `sandbox.html`. Un sélecteur de thème disponible sur toutes les pages mémorise le choix sombre ou clair.
 
 ## Vérifier les règles de dépouillement
 
@@ -19,4 +19,5 @@ Avec Node.js 18 ou ultérieur :
 ```sh
 node --test election.test.mjs
 node --test scenarios.test.mjs
+node --test theme.test.mjs
 ```

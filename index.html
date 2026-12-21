@@ -8,7 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="theme.css">
   </head>
   <body>
     <header class="site-header">
@@ -20,8 +22,12 @@
         <a href="#panorama" aria-current="page">Individus</a>
         <a href="assemblees.html">Assemblées</a>
         <a href="bulletin-unique.html">Bulletin unique</a>
-        <a href="sandbox.html">Sandbox</a>
+        <a href="sandbox.html">Simulation</a>
       </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Activer le mode sombre" aria-pressed="false">
+        <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☾</span>
+        <span class="theme-toggle-label" data-theme-label>Mode sombre</span>
+      </button>
       <a class="header-cta" href="sandbox.html">Lancer une simulation <span aria-hidden="true">↗</span></a>
     </header>
 
@@ -33,7 +39,7 @@
           <p class="hero-intro">Un même électorat, plusieurs façons de voter — et parfois plusieurs vainqueurs. Explorez les mécanismes, leurs compromis, puis testez-les sur une population simulée.</p>
           <div class="hero-actions">
             <a class="button button-dark" href="#panorama">Explorer les méthodes <span aria-hidden="true">↓</span></a>
-            <a class="text-link" href="sandbox.html">Ou tester le sandbox <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="sandbox.html">Ou tester la simulation <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero-note">
             <span class="note-icon" aria-hidden="true">i</span>
@@ -127,7 +133,7 @@
             <p class="method-subtitle">Une famille de méthodes, pas un décompte unique</p>
             <div class="rule-box"><span class="rule-label">LA RÈGLE</span><p>On compare chaque paire de candidats. Un candidat qui bat tous les autres en duel est le vainqueur de Condorcet.</p></div>
             <div class="method-notes"><p><b>Favorise</b> le candidat préféré à chacun de ses adversaires par une majorité.</p><p><b>Risque</b> de cycle : A peut battre B, B battre C, et C battre A. Une règle de résolution supplémentaire est alors nécessaire.</p></div>
-            <p class="real-example"><span>À NOTER</span> Pas de règle Condorcet unique utilisée dans les élections nationales courantes : plusieurs méthodes résolvent les cycles différemment. Le sandbox précise la variante testée.</p>
+            <p class="real-example"><span>À NOTER</span> Pas de règle Condorcet unique utilisée dans les élections nationales courantes : plusieurs méthodes résolvent les cycles différemment. La simulation précise la variante testée.</p>
           </article>
 
           <article class="method-card">
