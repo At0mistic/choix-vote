@@ -1,22 +1,27 @@
 (() => {
 const { GRADES, VOTER_COUNT, countElectionMethods, validateProfile } = window.Election;
+const { SCENARIOS, getScenarioById } = window.SandboxScenarios;
 
 const colors = ["#69bd90", "#eea36c", "#8ba6e2", "#c39be0", "#e7d16e", "#71cbd0"];
-const initialCandidates = [
-  { id: "c1", name: "Ana" },
-  { id: "c2", name: "Bilal" },
-  { id: "c3", name: "Chloé" },
+const methodLabels = [
+  { key: "plurality", label: "Pluralité" },
+  { key: "twoRound", label: "Deux tours" },
+  { key: "instantRunoff", label: "Vote alternatif" },
+  { key: "approval", label: "Approbation" },
+  { key: "borda", label: "Borda" },
+  { key: "condorcet", label: "Condorcet" },
+  { key: "majorityJudgment", label: "Jugement majoritaire" },
 ];
 
-let candidates = initialCandidates;
-let nextCandidateId = 4;
-let nextBlocId = 4;
-let blocs = [
-  { id: "b1", name: "Les convaincus d’Ana", size: 480, ranking: ["c1", "c2", "c3"], grades: { c1: 5, c2: 4, c3: 2 } },
-  { id: "b2", name: "Les convaincus de Bilal", size: 280, ranking: ["c2", "c3", "c1"], grades: { c1: 3, c2: 4, c3: 5 } },
-  { id: "b3", name: "Les convaincus de Chloé", size: 240, ranking: ["c3", "c1", "c2"], grades: { c1: 4, c2: 2, c3: 5 } },
-];
+let candidates = [];
+let blocs = [];
 let approvalCount = 2;
+let activeScenarioId = "france-2024-europeennes";
+let isCustom = false;
+let comparisonSnapshot = null;
+let selectedPopulationBlocId = null;
+let nextCandidateId = 1;
+let nextBlocId = 1;
 
 const candidateList = document.querySelector("#candidate-list");
 const blocList = document.querySelector("#bloc-list");
@@ -25,6 +30,24 @@ const populationStatus = document.querySelector("#population-status");
 const validationMessage = document.querySelector("#validation-message");
 const resultsElement = document.querySelector("#results");
 const addCandidateButton = document.querySelector("#add-candidate");
+const scenarioSelect = document.querySelector("#scenario-select");
+const scenarioLoadButton = document.querySelector("#scenario-load");
+const scenarioResetButton = document.querySelector("#scenario-reset");
+const compareToggleButton = document.querySelector("#compare-toggle");
+const scenarioCategory = document.querySelector("#scenario-category");
+const scenarioDescription = document.querySelector("#scenario-description");
+const scenarioAssumptions = document.querySelector("#scenario-assumptions");
+const scenarioSource = document.querySelector("#scenario-source");
+const comparisonBanner = document.querySelector("#comparison-banner");
+const comparisonLabel = document.querySelector("#comparison-label");
+const comparisonSummary = document.querySelector("#comparison-summary");
+const populationGrid = document.querySelector("#population-grid");
+const populationLegend = document.querySelector("#population-legend");
+const populationInspector = document.querySelector("#population-inspector");
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -36,12 +59,75 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function formatNumber(number) {
+  return new Intl.NumberFormat("fr-FR").format(number);
+}
+
 function candidateName(id) {
   return candidates.find((candidate) => candidate.id === id)?.name.trim() || "Sans nom";
 }
 
 function candidateColor(id) {
   return colors[candidates.findIndex((candidate) => candidate.id === id) % colors.length];
+}
+
+function currentScenarioName() {
+  return isCustom ? "Configuration personnalisée" : getScenarioById(activeScenarioId)?.name ?? "Scénario";
+}
+
+function markCustom() {
+  isCustom = true;
+  renderScenarioPicker();
+  renderScenarioDetails();
+}
+
+function loadScenario(id) {
+  const scenario = getScenarioById(id);
+  if (!scenario) return;
+  candidates = clone(scenario.candidates);
+  blocs = clone(scenario.blocs);
+  approvalCount = scenario.approvalCount;
+  activeScenarioId = scenario.id;
+  isCustom = false;
+  selectedPopulationBlocId = blocs[0]?.id ?? null;
+  nextCandidateId = 1;
+  nextBlocId = 1;
+  refresh({ rebuild: true });
+}
+
+function renderScenarioPicker() {
+  const customOption = isCustom
+    ? `<option value="custom" selected>Configuration personnalisée</option>`
+    : "";
+  scenarioSelect.innerHTML = [
+    ...SCENARIOS.map((scenario) =>
+      `<option value="${scenario.id}" ${scenario.id === activeScenarioId && !isCustom ? "selected" : ""}>${escapeHtml(scenario.name)}</option>`),
+    customOption,
+  ].join("");
+  scenarioSelect.value = isCustom ? "custom" : activeScenarioId;
+  scenarioLoadButton.disabled = isCustom;
+  scenarioLoadButton.setAttribute("aria-disabled", String(isCustom));
+}
+
+function renderScenarioDetails() {
+  if (isCustom) {
+    scenarioCategory.textContent = "Configuration modifiée";
+    scenarioDescription.textContent = "Vous partez d’un scénario préconfiguré et avez modifié sa population ou ses candidats.";
+    scenarioAssumptions.textContent = "Les changements restent visibles dans les résultats; utilisez « Réinitialiser » pour retrouver le scénario de départ.";
+    scenarioSource.hidden = true;
+    return;
+  }
+
+  const scenario = getScenarioById(activeScenarioId);
+  if (!scenario) return;
+  scenarioCategory.textContent = scenario.category;
+  scenarioDescription.textContent = scenario.description;
+  scenarioAssumptions.textContent = scenario.assumptions;
+  scenarioSource.hidden = !scenario.sourceUrl;
+  if (scenario.sourceUrl) {
+    scenarioSource.href = scenario.sourceUrl;
+    scenarioSource.innerHTML = `${escapeHtml(scenario.sourceName)} · ${escapeHtml(scenario.sourceDate)} <span aria-hidden="true">↗</span>`;
+  }
 }
 
 function renderCandidates() {
@@ -103,8 +189,68 @@ function renderBlocs() {
   }).join("");
 }
 
-function formatNumber(number) {
-  return new Intl.NumberFormat("fr-FR").format(number);
+function populationDot(bloc, index) {
+  const firstChoice = bloc.ranking[0];
+  const label = `${bloc.name} — ${candidateName(firstChoice)} — électeur ${index + 1}`;
+  return `<span class="population-dot" style="--dot-color:${candidateColor(firstChoice)}" data-population-bloc="${bloc.id}" title="${escapeHtml(label)}" aria-hidden="true"></span>`;
+}
+
+function renderPopulation() {
+  const dots = [];
+  for (const bloc of blocs) {
+    const size = Number.isInteger(bloc.size) && bloc.size > 0 ? bloc.size : 0;
+    for (let index = 0; index < size && dots.length < VOTER_COUNT; index += 1) {
+      dots.push(populationDot(bloc, index));
+    }
+  }
+  while (dots.length < VOTER_COUNT) {
+    dots.push(`<span class="population-dot is-empty" aria-hidden="true"></span>`);
+  }
+  populationGrid.innerHTML = dots.join("");
+  populationGrid.setAttribute("aria-label", `Répartition visuelle de ${VOTER_COUNT} points représentant la population`);
+
+  populationLegend.innerHTML = blocs.map((bloc) => {
+    const firstChoice = bloc.ranking[0];
+    const active = selectedPopulationBlocId === bloc.id;
+    return `
+      <button type="button" data-population-bloc="${bloc.id}" aria-pressed="${active}">
+        <i style="background:${candidateColor(firstChoice)}"></i>
+        <span>${escapeHtml(bloc.name)}</span>
+        <b>${formatNumber(Number.isFinite(bloc.size) ? bloc.size : 0)}</b>
+      </button>
+    `;
+  }).join("");
+
+  if (!blocs.some(({ id }) => id === selectedPopulationBlocId)) {
+    selectedPopulationBlocId = blocs[0]?.id ?? null;
+  }
+  renderPopulationInspector();
+}
+
+function renderPopulationInspector() {
+  const bloc = blocs.find(({ id }) => id === selectedPopulationBlocId);
+  if (!bloc) {
+    populationInspector.innerHTML = `<p>Sélectionnez un bloc pour lire ses préférences.</p>`;
+    return;
+  }
+  const ranking = bloc.ranking.map((id, index) => `
+    <li><span>${index + 1}</span><b style="color:${candidateColor(id)}">${escapeHtml(candidateName(id))}</b><em>${escapeHtml(GRADES[bloc.grades[id]]?.label ?? "—")}</em></li>
+  `).join("");
+  populationInspector.innerHTML = `
+    <span>Bloc sélectionné</span>
+    <h3>${escapeHtml(bloc.name)}</h3>
+    <p><strong>${formatNumber(Number.isFinite(bloc.size) ? bloc.size : 0)}</strong> électeurs</p>
+    <ol>${ranking}</ol>
+  `;
+}
+
+function selectPopulationBloc(id) {
+  if (!blocs.some((bloc) => bloc.id === id)) return;
+  selectedPopulationBlocId = id;
+  populationLegend.querySelectorAll("[data-population-bloc]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.populationBloc === id));
+  });
+  renderPopulationInspector();
 }
 
 function renderScoreRows(rows, maximum = null) {
@@ -130,15 +276,87 @@ function renderWinner(winnerIds) {
   return `<div class="result-winner"><span class="winner-token" style="background:${candidateColor(first)}">${escapeHtml(candidateName(first).slice(0, 1).toUpperCase())}</span><span><span class="winner-names">${names}</span> · ${winnerIds.length > 1 ? "ex æquo" : "vainqueur"}</span></div>`;
 }
 
-function resultCard(title, subtitle, winners, rows, note = "", maximum = null) {
+function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null) {
+  const comparisonHtml = comparison
+    ? `<p class="result-comparison ${comparison.changed ? "is-changed" : "is-stable"}"><span>Avant :</span> ${escapeHtml(comparison.before)} <b>→</b> ${escapeHtml(comparison.after)}</p>`
+    : "";
   return `
-    <article class="result-card">
+    <article class="result-card ${comparison?.changed ? "has-change" : ""}">
       <div class="result-title"><h3>${title}</h3><span>${subtitle}</span></div>
       ${renderWinner(winners)}
       ${renderScoreRows(rows, maximum)}
+      ${comparisonHtml}
       <p class="result-note">${note}</p>
     </article>
   `;
+}
+
+function winnerNames(winnerIds, candidateSet) {
+  return winnerIds.map((id) => candidateSet.find((candidate) => candidate.id === id)?.name.trim() || "Sans nom");
+}
+
+function buildComparisonData(currentCounts) {
+  if (!comparisonSnapshot) return null;
+  const beforeCounts = countElectionMethods(
+    comparisonSnapshot.candidates,
+    comparisonSnapshot.blocs,
+    comparisonSnapshot.approvalCount,
+  );
+  return Object.fromEntries(methodLabels.map(({ key, label }) => {
+    const before = winnerNames(beforeCounts[key].winners, comparisonSnapshot.candidates).join(" · ");
+    const after = winnerNames(currentCounts[key].winners, candidates).join(" · ");
+    return [key, { label, before, after, changed: before !== after }];
+  }));
+}
+
+function renderComparisonSummary(comparisonData) {
+  if (!comparisonSnapshot) {
+    comparisonBanner.hidden = true;
+    comparisonSummary.innerHTML = "";
+    return;
+  }
+
+  comparisonBanner.hidden = false;
+  comparisonLabel.textContent = `${comparisonSnapshot.name} → ${currentScenarioName()}`;
+  if (!comparisonData) {
+    comparisonSummary.innerHTML = `<strong>Complétez la configuration pour comparer les résultats.</strong>`;
+    return;
+  }
+
+  const changed = Object.values(comparisonData).filter(({ changed: hasChanged }) => hasChanged);
+  if (changed.length === 0) {
+    comparisonSummary.innerHTML = `<strong>Aucun vainqueur ne change.</strong><span>La variante conserve les mêmes issues pour les sept méthodes.</span>`;
+    return;
+  }
+  comparisonSummary.innerHTML = `
+    <strong>${changed.length} méthode${changed.length > 1 ? "s" : ""} changent</strong>
+    <span>${changed.map(({ label }) => label).join(" · ")}</span>
+  `;
+}
+
+function snapshotState() {
+  return {
+    candidates: clone(candidates),
+    blocs: clone(blocs),
+    approvalCount,
+    name: currentScenarioName(),
+  };
+}
+
+function toggleComparison() {
+  if (!comparisonSnapshot) {
+    const errors = validateProfile(candidates, blocs);
+    if (errors.length > 0) {
+      comparisonSummary.innerHTML = `<strong>Complétez la population avant de créer une comparaison.</strong>`;
+      return;
+    }
+    comparisonSnapshot = snapshotState();
+    compareToggleButton.textContent = "Arrêter la comparaison";
+  } else {
+    comparisonSnapshot = null;
+    compareToggleButton.textContent = "Dupliquer pour comparer";
+  }
+  renderResults();
 }
 
 function renderResults() {
@@ -149,20 +367,23 @@ function renderResults() {
   validationMessage.textContent = errors.join(" ");
 
   if (errors.length > 0) {
+    comparisonSummary.innerHTML = `<strong>Complétez la population pour afficher la comparaison.</strong>`;
     resultsElement.innerHTML = `<div class="results-empty">Complétez la population et les préférences pour afficher les résultats.</div>`;
     return;
   }
 
   const counts = countElectionMethods(candidates, blocs, approvalCount);
+  const comparisonData = buildComparisonData(counts);
+  renderComparisonSummary(comparisonData);
   const toRows = (totals) => candidates.map(({ id }) => ({ id, score: totals[id] }));
   const methodCards = [
-    resultCard("Pluralité", "1er choix", counts.plurality.winners, toRows(counts.plurality.totals), "Voix de premier choix."),
-    resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, counts.twoRound.secondRound ?? counts.twoRound.firstRound, counts.twoRound.note),
-    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, counts.instantRunoff.rounds.at(-1).totals, `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`),
-    resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, toRows(counts.approval.totals), "Chaque bloc approuve ses N premiers."),
-    resultCard("Borda", "points", counts.borda.winners, toRows(counts.borda.totals), "N − 1 points au 1er rang, puis 0 au dernier."),
-    resultCard("Condorcet", "Copeland", counts.condorcet.winners, toRows(counts.condorcet.copeland), counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité."),
-    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, candidates.map(({ id }) => ({ id, score: counts.majorityJudgment.medians[id], displayScore: GRADES[counts.majorityJudgment.medians[id]]?.label ?? "—" })), counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", GRADES.length - 1),
+    resultCard("Pluralité", "1er choix", counts.plurality.winners, toRows(counts.plurality.totals), "Voix de premier choix.", null, comparisonData?.plurality),
+    resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, counts.twoRound.secondRound ?? counts.twoRound.firstRound, counts.twoRound.note, null, comparisonData?.twoRound),
+    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, counts.instantRunoff.rounds.at(-1).totals, `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`, null, comparisonData?.instantRunoff),
+    resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, toRows(counts.approval.totals), "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval),
+    resultCard("Borda", "points", counts.borda.winners, toRows(counts.borda.totals), "N − 1 points au 1er rang, puis 0 au dernier.", null, comparisonData?.borda),
+    resultCard("Condorcet", "Copeland", counts.condorcet.winners, toRows(counts.condorcet.copeland), counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité.", null, comparisonData?.condorcet),
+    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, candidates.map(({ id }) => ({ id, score: counts.majorityJudgment.medians[id], displayScore: GRADES[counts.majorityJudgment.medians[id]]?.label ?? "—" })), counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", GRADES.length - 1, comparisonData?.majorityJudgment),
   ];
   resultsElement.innerHTML = methodCards.join("");
 }
@@ -172,12 +393,31 @@ function refresh({ rebuild = false } = {}) {
     renderCandidates();
     renderBlocs();
   }
+  renderScenarioPicker();
+  renderScenarioDetails();
+  renderPopulation();
   renderResults();
 }
 
+scenarioLoadButton.addEventListener("click", () => {
+  if (scenarioSelect.value !== "custom") loadScenario(scenarioSelect.value);
+});
+
+scenarioResetButton.addEventListener("click", () => {
+  loadScenario(activeScenarioId);
+});
+
+scenarioSelect.addEventListener("change", () => {
+  const custom = scenarioSelect.value === "custom";
+  scenarioLoadButton.disabled = custom;
+  scenarioLoadButton.setAttribute("aria-disabled", String(custom));
+});
+
+compareToggleButton.addEventListener("click", toggleComparison);
+
 document.querySelector("#add-candidate").addEventListener("click", () => {
   if (candidates.length >= 6) return;
-  const id = `c${nextCandidateId++}`;
+  const id = `custom-c${nextCandidateId++}`;
   const name = `Candidat ${candidates.length + 1}`;
   candidates = [...candidates, { id, name }];
   blocs = blocs.map((bloc) => ({
@@ -185,11 +425,12 @@ document.querySelector("#add-candidate").addEventListener("click", () => {
     ranking: [...bloc.ranking, id],
     grades: { ...bloc.grades, [id]: 3 },
   }));
+  markCustom();
   refresh({ rebuild: true });
 });
 
 document.querySelector("#add-bloc").addEventListener("click", () => {
-  const id = `b${nextBlocId++}`;
+  const id = `custom-b${nextBlocId++}`;
   blocs = [...blocs, {
     id,
     name: `Nouveau bloc ${blocs.length + 1}`,
@@ -197,6 +438,7 @@ document.querySelector("#add-bloc").addEventListener("click", () => {
     ranking: candidates.map(({ id: candidateId }) => candidateId),
     grades: Object.fromEntries(candidates.map(({ id: candidateId }) => [candidateId, 3])),
   }];
+  markCustom();
   refresh({ rebuild: true });
 });
 
@@ -205,17 +447,23 @@ document.addEventListener("input", (event) => {
   if (target.matches("[data-candidate-name]")) {
     const candidate = candidates.find(({ id }) => id === target.dataset.candidateName);
     if (candidate) candidate.name = target.value;
+    markCustom();
     blocList.querySelectorAll(`[data-candidate-label="${target.dataset.candidateName}"]`).forEach((label) => {
       label.textContent = target.value.trim() || "Sans nom";
     });
+    renderPopulation();
     renderResults();
   } else if (target.matches("[data-bloc-name]")) {
     const bloc = blocs.find(({ id }) => id === target.dataset.blocName);
     if (bloc) bloc.name = target.value;
+    markCustom();
+    renderPopulation();
     renderResults();
   } else if (target.matches("[data-bloc-size]")) {
     const bloc = blocs.find(({ id }) => id === target.dataset.blocSize);
     if (bloc) bloc.size = target.value.trim() === "" ? Number.NaN : Number(target.value);
+    markCustom();
+    renderPopulation();
     renderResults();
   }
 });
@@ -234,28 +482,35 @@ document.addEventListener("change", (event) => {
       blocList.querySelectorAll(`[data-rank-bloc="${bloc.id}"]`).forEach((select) => {
         select.value = String(bloc.ranking.indexOf(select.dataset.rankCandidate) + 1);
       });
+      markCustom();
+      renderPopulation();
       renderResults();
     }
   } else if (target.matches("[data-grade-bloc]")) {
     const bloc = blocs.find(({ id }) => id === target.dataset.gradeBloc);
     if (bloc) {
       bloc.grades[target.dataset.gradeCandidate] = Number(target.value);
+      markCustom();
+      renderPopulation();
       renderResults();
     }
   } else if (target.matches("#approval-threshold")) {
     approvalCount = Number(target.value);
+    markCustom();
     renderResults();
-  }
-});
-
-document.addEventListener("change", (event) => {
-  if (event.target.matches("[data-candidate-name]")) {
+  } else if (target.matches("[data-candidate-name]")) {
     renderCandidates();
     renderBlocs();
   }
 });
 
 document.addEventListener("click", (event) => {
+  const populationTarget = event.target.closest("[data-population-bloc]");
+  if (populationTarget) {
+    selectPopulationBloc(populationTarget.dataset.populationBloc);
+    return;
+  }
+
   const removeCandidate = event.target.closest("[data-remove-candidate]");
   if (removeCandidate && candidates.length > 3) {
     const id = removeCandidate.dataset.removeCandidate;
@@ -269,6 +524,7 @@ document.addEventListener("click", (event) => {
         grades,
       };
     });
+    markCustom();
     refresh({ rebuild: true });
     return;
   }
@@ -276,9 +532,10 @@ document.addEventListener("click", (event) => {
   const removeBloc = event.target.closest("[data-remove-bloc]");
   if (removeBloc && blocs.length > 1) {
     blocs = blocs.filter((bloc) => bloc.id !== removeBloc.dataset.removeBloc);
+    markCustom();
     refresh({ rebuild: true });
   }
 });
 
-refresh({ rebuild: true });
+loadScenario(activeScenarioId);
 })();

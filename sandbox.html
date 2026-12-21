@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <script src="election.js" defer></script>
+    <script src="scenarios.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -39,6 +40,50 @@
             <p class="section-lead">Configurez des blocs de préférences représentant exactement 1 000 électeurs. Chaque bloc classe les candidats et leur attribue des mentions; tous les scrutins sont recalculés côte à côte.</p>
           </div>
 
+          <section class="scenario-panel" aria-labelledby="scenario-title">
+            <div class="scenario-panel-head">
+              <div>
+                <p class="scenario-kicker">Démarrer avec un scénario</p>
+                <h2 id="scenario-title">Choisissez une base crédible</h2>
+              </div>
+              <div class="scenario-actions">
+                <label for="scenario-select">Scénario</label>
+                <select id="scenario-select" aria-label="Scénario préconfiguré"></select>
+                <button class="button button-outline" id="scenario-load" type="button">Charger</button>
+                <button class="button button-outline" id="scenario-reset" type="button">Réinitialiser</button>
+                <button class="button button-outline" id="compare-toggle" type="button">Dupliquer pour comparer</button>
+              </div>
+            </div>
+            <div class="scenario-details">
+              <div>
+                <span class="scenario-category" id="scenario-category"></span>
+                <p id="scenario-description"></p>
+                <p class="scenario-assumptions" id="scenario-assumptions"></p>
+              </div>
+              <a class="scenario-source" id="scenario-source" href="#" target="_blank" rel="noreferrer">Voir la source <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="comparison-banner" id="comparison-banner" hidden>
+              <strong>Comparaison active</strong>
+              <span id="comparison-label"></span>
+            </div>
+            <div class="comparison-summary" id="comparison-summary" aria-live="polite"></div>
+          </section>
+
+          <section class="population-panel" aria-labelledby="population-title">
+            <div class="population-panel-head">
+              <div>
+                <h2 id="population-title">Population en 1 000 points</h2>
+                <p>Chaque point représente un électeur. Survolez ou cliquez pour lire son bloc.</p>
+              </div>
+              <div class="population-status" id="population-status" role="status" aria-live="polite"></div>
+            </div>
+            <div class="population-layout">
+              <div class="population-grid" id="population-grid" aria-label="Répartition visuelle de 1 000 électeurs"></div>
+              <aside class="population-inspector" id="population-inspector" aria-live="polite"></aside>
+            </div>
+            <div class="population-legend" id="population-legend" aria-label="Blocs d’électeurs"></div>
+          </section>
+
           <div class="sandbox-toolbar">
             <div class="sandbox-step"><span>1</span><div><strong>Vos candidats</strong><small>De 3 à 6 candidats</small></div></div>
             <div class="toolbar-actions">
@@ -57,7 +102,6 @@
           <div class="bloc-list" id="bloc-list"></div>
 
           <div class="simulation-footer">
-            <div class="population-status" id="population-status" role="status" aria-live="polite"></div>
             <p>Pour chaque bloc, choisissez un classement sans ex æquo et une mention par candidat.</p>
           </div>
           <div class="validation-message" id="validation-message" role="alert" aria-live="polite"></div>

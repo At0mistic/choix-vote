@@ -5,7 +5,8 @@ Site statique en français pour explorer les effets de plusieurs modes de scruti
 - `index.html` : panorama théorique des élections individuelles.
 - `assemblees.html` : panorama des élections d’assemblées (repère illustratif de 500 sièges).
 - `bulletin-unique.html` : panorama du bulletin unique, de ses gains matériels et des alternatives.
-- `sandbox.html` : simulateur interactif.
+- `sandbox.html` : simulateur interactif avec scénarios préconfigurés, comparaison avant/après et représentation de 1 000 électeurs.
+- `scenarios.js` : données des scénarios préconfigurés et métadonnées de leurs sources.
 
 ## Consulter le site
 
@@ -17,4 +18,5 @@ Avec Node.js 18 ou ultérieur :
 
 ```sh
 node --test election.test.mjs
+node --test scenarios.test.mjs
 ```
