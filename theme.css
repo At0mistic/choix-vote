@@ -293,28 +293,25 @@
 }
 .score-track { background: var(--simulation-border-soft); }
 .score-bar { background: var(--simulation-accent); }
-.vote-count-head span { color: var(--simulation-muted); }
-.vote-count-head b { color: var(--simulation-text); }
-.vote-count-track { background: var(--simulation-border-soft); }
 .method-round { border-color: var(--simulation-border-soft); }
 .method-round-label,
 .method-round-eliminated,
-.approval-head > span:last-child,
+.count-head > span:last-child,
 .borda-head > span:last-child,
 .borda-legend,
 .pairwise-table caption {
   color: var(--simulation-muted);
 }
-.approval-name b,
+.count-name b,
 .borda-name b,
 .pairwise-table th {
   color: var(--simulation-text);
 }
-.approval-track,
+.count-track,
 .borda-track {
   background: var(--simulation-border-soft);
 }
-.approval-unapproved { background: var(--simulation-border); }
+.count-rest { background: var(--simulation-border); }
 .pairwise-table th,
 .pairwise-table td {
   border-color: var(--simulation-border-soft);
