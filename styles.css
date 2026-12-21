@@ -232,6 +232,12 @@ select, input { color: var(--ink); }
 .winner-token { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; border-radius: 50%; color: #172a24; font-size: 8px; font-weight: 700; }
 .candidate-photo { border: 1px solid var(--candidate-color); object-fit: cover; object-position: 50% 20%; }
 .winner-names { color: #f4f8f2; font-size: 10px; font-weight: 700; }
+.vote-count-summary { display: grid; gap: 5px; margin: 9px 0 10px; }
+.vote-count-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.vote-count-head span { color: #91a39a; font-size: 8px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.vote-count-head b { color: #dfe9e2; font-size: 9px; }
+.vote-count-track { height: 7px; overflow: hidden; border-radius: 7px; background: #2c493e; }
+.vote-count-track span { display: block; height: 100%; min-width: 2px; border-radius: inherit; }
 .score-list { display: grid; gap: 8px; }
 .score-row { display: grid; grid-template-columns: 15px minmax(25px, 1fr) auto; align-items: center; gap: 7px; }
 .score-letter { color: #c0ccc3; font-size: 9px; font-weight: 700; }

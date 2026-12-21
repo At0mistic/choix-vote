@@ -293,6 +293,9 @@
 }
 .score-track { background: var(--simulation-border-soft); }
 .score-bar { background: var(--simulation-accent); }
+.vote-count-head span { color: var(--simulation-muted); }
+.vote-count-head b { color: var(--simulation-text); }
+.vote-count-track { background: var(--simulation-border-soft); }
 .method-round { border-color: var(--simulation-border-soft); }
 .method-round-label,
 .method-round-eliminated,

@@ -286,6 +286,21 @@ function renderScoreRows(rows, maximum = null) {
     }).join("")}</div>`;
 }
 
+function renderVoteCountBar({ id, count }) {
+  const percentage = Math.max(0, Math.min(100, (count / VOTER_COUNT) * 100));
+  return `
+    <div class="vote-count-summary">
+      <div class="vote-count-head">
+        <span>Nombre de voix</span>
+        <b>${formatNumber(count)} / ${formatNumber(VOTER_COUNT)}</b>
+      </div>
+      <div class="vote-count-track" role="img" aria-label="${escapeHtml(candidateName(id))} : ${formatNumber(count)} voix sur ${formatNumber(VOTER_COUNT)}">
+        <span style="width:${percentage}%;background:${candidateColor(id)}"></span>
+      </div>
+    </div>
+  `;
+}
+
 function renderRoundDistribution(label, rows) {
   return `
     <div class="method-round">
@@ -419,7 +434,7 @@ function renderMajorityJudgmentDistribution({ gradeCounts, medians }) {
   `;
 }
 
-function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null, detailHtml = "") {
+function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null, detailHtml = "", voteCount = null) {
   const comparisonHtml = comparison
     ? `<p class="result-comparison ${comparison.changed ? "is-changed" : "is-stable"}"><span>Avant :</span> ${escapeHtml(comparison.before)} <b>→</b> ${escapeHtml(comparison.after)}</p>`
     : "";
@@ -427,6 +442,7 @@ function resultCard(title, subtitle, winners, rows, note = "", maximum = null, c
     <article class="result-card ${comparison?.changed ? "has-change" : ""}">
       <div class="result-title"><h3>${title}</h3><span>${subtitle}</span></div>
       ${renderWinner(winners)}
+      ${voteCount ? renderVoteCountBar(voteCount) : ""}
       ${rows.length > 0 ? renderScoreRows(rows, maximum) : ""}
       ${detailHtml}
       ${comparisonHtml}
@@ -520,11 +536,19 @@ function renderResults() {
   const comparisonData = buildComparisonData(counts);
   renderComparisonSummary(comparisonData);
   const toRows = (totals) => candidates.map(({ id }) => ({ id, score: totals[id] }));
+  const winnerVoteCount = (winners, rows) => {
+    const id = winners[0];
+    return { id, count: rows.find((row) => row.id === id)?.score ?? 0 };
+  };
+  const pluralityRows = toRows(counts.plurality.totals);
+  const twoRoundRows = counts.twoRound.secondRound ?? counts.twoRound.firstRound;
+  const irvRows = counts.instantRunoff.rounds.at(-1).totals;
+  const approvalRows = toRows(counts.approval.totals);
   const methodCards = [
-    resultCard("Pluralité", "1er choix", counts.plurality.winners, toRows(counts.plurality.totals), "Voix de premier choix.", null, comparisonData?.plurality),
-    resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, [], counts.twoRound.note, null, comparisonData?.twoRound, renderTwoRoundDistribution(counts.twoRound)),
-    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, [], `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`, null, comparisonData?.instantRunoff, renderInstantRunoffDistribution(counts.instantRunoff.rounds)),
-    resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, [], "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval, renderApprovalDistribution(counts.approval.totals)),
+    resultCard("Pluralité", "1er choix", counts.plurality.winners, pluralityRows, "Voix de premier choix.", null, comparisonData?.plurality, "", winnerVoteCount(counts.plurality.winners, pluralityRows)),
+    resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, [], counts.twoRound.note, null, comparisonData?.twoRound, renderTwoRoundDistribution(counts.twoRound), winnerVoteCount(counts.twoRound.winners, twoRoundRows)),
+    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, [], `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`, null, comparisonData?.instantRunoff, renderInstantRunoffDistribution(counts.instantRunoff.rounds), winnerVoteCount(counts.instantRunoff.winners, irvRows)),
+    resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, [], "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval, renderApprovalDistribution(counts.approval.totals), winnerVoteCount(counts.approval.winners, approvalRows)),
     resultCard("Borda", "points", counts.borda.winners, [], "N − 1 points au 1er rang, puis 0 au dernier.", null, comparisonData?.borda, renderBordaDistribution(counts.borda)),
     resultCard("Condorcet", "Copeland", counts.condorcet.winners, [], counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité.", null, comparisonData?.condorcet, renderCondorcetMatrix(counts.condorcet.pairwise)),
     resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, [], counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", null, comparisonData?.majorityJudgment, renderMajorityJudgmentDistribution(counts.majorityJudgment)),
