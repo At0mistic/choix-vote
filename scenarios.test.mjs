@@ -46,3 +46,7 @@ test("le scénario présidentiel 2027 reprend la source IFOP et ses parts publi�
     [315, 190, 170, 115, 60, 150],
   );
 });
+
+test("le scénario présidentiel 2027 est premier dans la liste", () => {
+  assert.equal(SCENARIOS[0].id, "france-2027-presidentielle");
+});

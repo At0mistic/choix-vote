@@ -1,4 +1,4 @@
-const SCENARIOS = [
+const SCENARIO_DATA = [
   {
     id: "france-2024-europeennes",
     name: "France — Européennes 2024",
@@ -249,6 +249,12 @@ const SCENARIOS = [
     ],
     approvalCount: 2,
   },
+];
+
+const DEFAULT_SCENARIO_ID = "france-2027-presidentielle";
+const SCENARIOS = [
+  ...SCENARIO_DATA.filter(({ id }) => id === DEFAULT_SCENARIO_ID),
+  ...SCENARIO_DATA.filter(({ id }) => id !== DEFAULT_SCENARIO_ID),
 ];
 
 function getScenarioById(id) {
