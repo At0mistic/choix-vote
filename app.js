@@ -276,7 +276,35 @@ function renderWinner(winnerIds) {
   return `<div class="result-winner"><span class="winner-token" style="background:${candidateColor(first)}">${escapeHtml(candidateName(first).slice(0, 1).toUpperCase())}</span><span><span class="winner-names">${names}</span> · ${winnerIds.length > 1 ? "ex æquo" : "vainqueur"}</span></div>`;
 }
 
-function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null) {
+function renderMajorityJudgmentDistribution({ gradeCounts, medians }) {
+  const gradeColors = ["#d95d53", "#e88a57", "#d9c46e", "#93c588", "#55ad72", "#268a63"];
+  const rows = candidates.map(({ id }) => {
+    const counts = gradeCounts[id];
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    const median = medians[id];
+    const segments = counts.map((count, grade) =>
+      `<span class="majority-segment" style="width:${total > 0 ? (count / total) * 100 : 0}%;background:${gradeColors[grade]}"></span>`
+    ).join("");
+    return `
+      <div class="majority-row">
+        <div class="majority-row-head">
+          <span>${escapeHtml(candidateName(id))}</span>
+          <b>${escapeHtml(GRADES[median]?.label ?? "—")}</b>
+        </div>
+        <div class="majority-track" role="img" aria-label="${escapeHtml(candidateName(id))} : distribution des mentions, médiane ${escapeHtml(GRADES[median]?.label ?? "—")}">${segments}<span class="majority-marker" style="left:50%" aria-hidden="true"></span></div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="majority-distribution">
+      ${rows}
+      <p class="majority-note"><span aria-hidden="true"></span> Trait : mention médiane</p>
+    </div>
+  `;
+}
+
+function resultCard(title, subtitle, winners, rows, note = "", maximum = null, comparison = null, detailHtml = "") {
   const comparisonHtml = comparison
     ? `<p class="result-comparison ${comparison.changed ? "is-changed" : "is-stable"}"><span>Avant :</span> ${escapeHtml(comparison.before)} <b>→</b> ${escapeHtml(comparison.after)}</p>`
     : "";
@@ -284,7 +312,8 @@ function resultCard(title, subtitle, winners, rows, note = "", maximum = null, c
     <article class="result-card ${comparison?.changed ? "has-change" : ""}">
       <div class="result-title"><h3>${title}</h3><span>${subtitle}</span></div>
       ${renderWinner(winners)}
-      ${renderScoreRows(rows, maximum)}
+      ${rows.length > 0 ? renderScoreRows(rows, maximum) : ""}
+      ${detailHtml}
       ${comparisonHtml}
       <p class="result-note">${note}</p>
     </article>
@@ -383,7 +412,7 @@ function renderResults() {
     resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, toRows(counts.approval.totals), "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval),
     resultCard("Borda", "points", counts.borda.winners, toRows(counts.borda.totals), "N − 1 points au 1er rang, puis 0 au dernier.", null, comparisonData?.borda),
     resultCard("Condorcet", "Copeland", counts.condorcet.winners, toRows(counts.condorcet.copeland), counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité.", null, comparisonData?.condorcet),
-    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, candidates.map(({ id }) => ({ id, score: counts.majorityJudgment.medians[id], displayScore: GRADES[counts.majorityJudgment.medians[id]]?.label ?? "—" })), counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", GRADES.length - 1, comparisonData?.majorityJudgment),
+    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, [], counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", null, comparisonData?.majorityJudgment, renderMajorityJudgmentDistribution(counts.majorityJudgment)),
   ];
   resultsElement.innerHTML = methodCards.join("");
 }

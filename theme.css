@@ -291,6 +291,12 @@
 }
 .score-track { background: var(--simulation-border-soft); }
 .score-bar { background: var(--simulation-accent); }
+.majority-row-head span { color: var(--simulation-text); }
+.majority-row-head b { color: var(--simulation-muted); }
+.majority-track { background: var(--simulation-border-soft); }
+.majority-marker { background: var(--simulation-text); }
+.majority-note { color: var(--simulation-muted); }
+.majority-note span { background: var(--simulation-text); }
 .population-legend button:hover,
 .population-legend button[aria-pressed="true"] {
   border-color: var(--simulation-accent);

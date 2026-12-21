@@ -255,7 +255,7 @@ function countMajorityJudgment(candidates, blocs) {
     finalists = nextFinalists;
   }
 
-  return { winners: finalists, medians, tieBreakRounds };
+  return { winners: finalists, medians, tieBreakRounds, gradeCounts: originalCounts };
 }
 
 function countElectionMethods(candidates, blocs, approvalCount = 2) {

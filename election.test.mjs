@@ -70,6 +70,8 @@ test("le jugement majoritaire choisit la meilleure mention médiane", () => {
 
   assert.equal(result.majorityJudgment.medians.a, 4);
   assert.equal(result.majorityJudgment.medians.b, 3);
+  assert.deepEqual(result.majorityJudgment.gradeCounts.a, [0, 0, 400, 0, 600, 0]);
+  assert.deepEqual(result.majorityJudgment.gradeCounts.b, [0, 0, 0, 600, 0, 400]);
   assert.deepEqual(result.majorityJudgment.winners, ["a"]);
 });
 
