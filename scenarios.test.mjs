@@ -45,6 +45,18 @@ test("le scénario présidentiel 2027 reprend la source IFOP et ses parts publi�
     presidentielle.blocs.map(({ size }) => size),
     [315, 190, 170, 115, 60, 150],
   );
+  assert.deepEqual(
+    presidentielle.candidates.slice(0, 5).map(({ photoUrl }) => photoUrl),
+    [
+      "assets/candidates/marine-le-pen.jpg",
+      "assets/candidates/jean-luc-melenchon.jpg",
+      "assets/candidates/david-lisnard.jpg",
+      "assets/candidates/raphael-glucksmann.jpg",
+      "assets/candidates/edouard-philippe.jpg",
+    ],
+  );
+  assert.equal(presidentielle.photoCredits.length, 5);
+  assert.ok(presidentielle.photoCredits.every(({ label, url }) => label && url.startsWith("https://commons.wikimedia.org/")));
 });
 
 test("le scénario présidentiel 2027 est premier dans la liste", () => {

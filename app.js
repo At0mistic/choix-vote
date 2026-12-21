@@ -37,6 +37,7 @@ const compareToggleButton = document.querySelector("#compare-toggle");
 const scenarioCategory = document.querySelector("#scenario-category");
 const scenarioDescription = document.querySelector("#scenario-description");
 const scenarioAssumptions = document.querySelector("#scenario-assumptions");
+const scenarioPhotoCredits = document.querySelector("#scenario-photo-credits");
 const scenarioSource = document.querySelector("#scenario-source");
 const comparisonBanner = document.querySelector("#comparison-banner");
 const comparisonLabel = document.querySelector("#comparison-label");
@@ -69,6 +70,14 @@ function candidateName(id) {
 
 function candidateColor(id) {
   return colors[candidates.findIndex((candidate) => candidate.id === id) % colors.length];
+}
+
+function candidateAvatar(id, className, alt = "") {
+  const candidate = candidates.find(({ id: candidateId }) => candidateId === id);
+  if (!candidate?.photoUrl) {
+    return `<span class="${className}" style="background:${candidateColor(id)}" aria-hidden="true">${escapeHtml(candidateName(id).slice(0, 1).toUpperCase())}</span>`;
+  }
+  return `<img class="${className} candidate-photo" src="${escapeHtml(candidate.photoUrl)}" alt="${escapeHtml(alt)}" style="--candidate-color:${candidateColor(id)}" loading="lazy">`;
 }
 
 function currentScenarioName() {
@@ -114,6 +123,7 @@ function renderScenarioDetails() {
     scenarioCategory.textContent = "Configuration modifiée";
     scenarioDescription.textContent = "Vous partez d’un scénario préconfiguré et avez modifié sa population ou ses candidats.";
     scenarioAssumptions.textContent = "Les changements restent visibles dans les résultats; utilisez « Réinitialiser » pour retrouver le scénario de départ.";
+    scenarioPhotoCredits.hidden = true;
     scenarioSource.hidden = true;
     return;
   }
@@ -123,6 +133,11 @@ function renderScenarioDetails() {
   scenarioCategory.textContent = scenario.category;
   scenarioDescription.textContent = scenario.description;
   scenarioAssumptions.textContent = scenario.assumptions;
+  scenarioPhotoCredits.hidden = !scenario.photoCredits?.length;
+  scenarioPhotoCredits.innerHTML = scenario.photoCredits?.length
+    ? `Portraits : ${scenario.photoCredits.map(({ label, url }) =>
+      `<a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(label)}</a>`).join(" · ")}`
+    : "";
   scenarioSource.hidden = !scenario.sourceUrl;
   if (scenario.sourceUrl) {
     scenarioSource.href = scenario.sourceUrl;
@@ -262,7 +277,7 @@ function renderScoreRows(rows, maximum = null) {
       const percentage = Math.max(0, Math.min(100, (score / maxScore) * 100));
       return `
         <div class="score-row">
-          <span class="score-letter" style="color:${candidateColor(id)}">${escapeHtml(candidateName(id).slice(0, 1).toUpperCase())}</span>
+          ${candidateAvatar(id, "score-letter", candidateName(id))}
           <span class="score-track" aria-hidden="true"><span class="score-bar" style="width:${percentage}%;background:${candidateColor(id)}"></span></span>
           <span class="score-value">${escapeHtml(displayScore ?? formatNumber(score))}</span>
         </div>
@@ -273,7 +288,7 @@ function renderScoreRows(rows, maximum = null) {
 function renderWinner(winnerIds) {
   const names = winnerIds.map((id) => escapeHtml(candidateName(id))).join(" · ");
   const first = winnerIds[0];
-  return `<div class="result-winner"><span class="winner-token" style="background:${candidateColor(first)}">${escapeHtml(candidateName(first).slice(0, 1).toUpperCase())}</span><span><span class="winner-names">${names}</span> · ${winnerIds.length > 1 ? "ex æquo" : "vainqueur"}</span></div>`;
+  return `<div class="result-winner">${candidateAvatar(first, "winner-token")}<span><span class="winner-names">${names}</span> · ${winnerIds.length > 1 ? "ex æquo" : "vainqueur"}</span></div>`;
 }
 
 function renderMajorityJudgmentDistribution({ gradeCounts, medians }) {
