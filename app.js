@@ -23,7 +23,15 @@ let comparisonSnapshot = null;
 let selectedPopulationBlocId = null;
 let nextCandidateId = 1;
 let nextBlocId = 1;
-const collapsedResultMethods = new Set();
+const collapsedResultMethods = new Set([
+  "plurality",
+  "twoRound",
+  "instantRunoff",
+  "approval",
+  "borda",
+  "condorcet",
+  "majorityJudgment",
+]);
 
 const candidateList = document.querySelector("#candidate-list");
 const blocList = document.querySelector("#bloc-list");
