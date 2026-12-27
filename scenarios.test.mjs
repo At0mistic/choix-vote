@@ -27,7 +27,7 @@ test("la base France est datée, sourcée et clairement décrite comme illustrat
   assert.ok(france);
   assert.equal(france.sourceDate, "9 juin 2024");
   assert.match(france.sourceUrl, /^https:\/\/www\.archives-resultats-elections\.interieur\.gouv\.fr\/resultats\/europeennes2024\//);
-  assert.match(france.assumptions, /reconstruction pédagogique/);
+  assert.match(france.assumptions, /hypothèses pédagogiques/);
 });
 
 test("le scénario présidentiel 2027 reprend la source IFOP et ses parts publiées", () => {
@@ -40,7 +40,8 @@ test("le scénario présidentiel 2027 reprend la source IFOP et ses parts publi�
     "https://www.ifopgroup.com/wp-content/uploads/2026/12/123025-resultats-ensemble.pdf",
   );
   assert.match(presidentielle.sourceName, /IFOP pour LCI, Le Figaro et Sud Radio/);
-  assert.match(presidentielle.assumptions, /hypothèse A/);
+  assert.equal(presidentielle.assumptions, "Source des premiers choix : hypothèse A de l’enquête IFOP.");
+  assert.doesNotMatch(presidentielle.assumptions, /%|31,5|Marine Le Pen/);
   assert.deepEqual(
     presidentielle.blocs.map(({ size }) => size),
     [315, 190, 170, 115, 60, 150],

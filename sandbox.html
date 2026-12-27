@@ -41,16 +41,16 @@
           <div class="section-heading sandbox-heading">
             <div>
               <p class="eyebrow eyebrow-light"><span class="eyebrow-dot"></span> Simulation · 1 000 électeurs</p>
-              <h1>Changez les règles.<br><em>Gardez les électeurs.</em></h1>
+              <h1>Testez une règle.<br><em>Gardez les électeurs.</em></h1>
             </div>
-            <p class="section-lead">Configurez des blocs de préférences représentant exactement 1 000 électeurs. Chaque bloc classe les candidats et leur attribue des mentions; tous les scrutins sont recalculés côte à côte.</p>
+            <p class="section-lead">Répartissez 1 000 électeurs en blocs. Pour chaque bloc, définissez un classement et des mentions, puis comparez les résultats.</p>
           </div>
 
           <section class="scenario-panel" aria-labelledby="scenario-title">
             <div class="scenario-panel-head">
               <div>
-                <p class="scenario-kicker">Démarrer avec un scénario</p>
-                <h2 id="scenario-title">Choisissez une base crédible</h2>
+                <p class="scenario-kicker">Partir d’un scénario</p>
+                <h2 id="scenario-title">Choisir une population</h2>
               </div>
               <div class="scenario-actions">
                 <label for="scenario-select">Scénario</label>
@@ -80,7 +80,7 @@
             <div class="population-panel-head">
               <div>
                 <h2 id="population-title">Population en 1 000 points</h2>
-                <p>Chaque point représente un électeur. Survolez ou cliquez pour lire son bloc.</p>
+                <p>Chaque point représente un électeur. Cliquez sur un bloc pour voir ses préférences.</p>
               </div>
               <div class="population-status" id="population-status" role="status" aria-live="polite"></div>
             </div>
@@ -92,7 +92,7 @@
           </section>
 
           <div class="sandbox-toolbar">
-            <div class="sandbox-step"><span>1</span><div><strong>Vos candidats</strong><small>De 3 à 6 candidats</small></div></div>
+            <div class="sandbox-step"><span>1</span><div><strong>Candidats</strong><small>Entre 3 et 6 candidats</small></div></div>
             <div class="toolbar-actions">
               <label class="approval-control" for="approval-threshold">Approbation : top</label>
               <select id="approval-threshold" aria-label="Nombre de candidats approuvés par électeur"></select>
@@ -103,27 +103,27 @@
           <div class="candidate-list" id="candidate-list" aria-label="Candidats"></div>
 
           <div class="bloc-header">
-            <div class="sandbox-step"><span>2</span><div><strong>Vos blocs d’électeurs</strong><small>Un bloc = un même profil de vote</small></div></div>
+            <div class="sandbox-step"><span>2</span><div><strong>Blocs d’électeurs</strong><small>Un bloc partage les mêmes préférences</small></div></div>
             <button class="button button-outline" id="add-bloc" type="button"><span aria-hidden="true">＋</span> Ajouter un bloc</button>
           </div>
           <div class="bloc-list" id="bloc-list"></div>
 
           <div class="simulation-footer">
-            <p>Pour chaque bloc, choisissez un classement sans ex æquo et une mention par candidat.</p>
+            <p>Chaque bloc doit classer tous les candidats et leur donner une mention.</p>
           </div>
           <div class="validation-message" id="validation-message" role="alert" aria-live="polite"></div>
           <div class="results-heading">
-            <div class="sandbox-step"><span>3</span><div><strong>Résultats comparés</strong><small>Les classements sont recalculés automatiquement</small></div></div>
+            <div class="sandbox-step"><span>3</span><div><strong>Résultats</strong><small>Calculés automatiquement</small></div></div>
             <span class="results-badge"><i></i> EN DIRECT</span>
           </div>
           <div class="results-grid" id="results" aria-live="polite"></div>
-          <p class="methodology-note"><strong>Comment lire :</strong> les règles de la simulation sont volontairement simplifiées. Au second tour, les électeurs reportent leur voix sur leur candidat restant préféré; les ex æquo au seuil de qualification avancent tous. En IRV, les ex æquo en dernière position sont éliminés simultanément. Pour Condorcet, la variante est Copeland, avec Borda pour départager les ex æquo. En jugement majoritaire, la mention médiane la plus basse est retenue pour un nombre pair de bulletins; une égalité persistante est départagée en retirant successivement une mention médiane. Ces conventions peuvent différer des règles électorales réelles.</p>
+          <p class="methodology-note"><strong>Règles simplifiées :</strong> au second tour, les voix vont au candidat restant préféré. En IRV, les derniers ex æquo sont éliminés ensemble. Condorcet utilise Copeland, puis Borda pour départager les ex æquo. En jugement majoritaire, la mention médiane la plus basse est retenue; les égalités sont départagées en retirant une mention à la fois. Ces règles peuvent différer du droit électoral réel.</p>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <div class="page-wrap footer-inner"><a class="brand brand-footer" href="index.html#accueil"><span class="brand-mark" aria-hidden="true">C<span>·</span></span><span>Choix de scrutin</span></a><p>Comprendre les règles, comparer leurs effets.</p><a href="index.html#panorama">Retour au panorama ↑</a></div>
+      <div class="page-wrap footer-inner"><a class="brand brand-footer" href="index.html#accueil"><span class="brand-mark" aria-hidden="true">C<span>·</span></span><span>Choix de scrutin</span></a><p>Comparer les règles de vote.</p><a href="index.html#panorama">Retour au panorama ↑</a></div>
     </footer>
   </body>
 </html>

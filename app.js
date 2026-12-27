@@ -132,8 +132,8 @@ function renderScenarioPicker() {
 function renderScenarioDetails() {
   if (isCustom) {
     scenarioCategory.textContent = "Configuration modifiée";
-    scenarioDescription.textContent = "Vous partez d’un scénario préconfiguré et avez modifié sa population ou ses candidats.";
-    scenarioAssumptions.textContent = "Les changements restent visibles dans les résultats; utilisez « Réinitialiser » pour retrouver le scénario de départ.";
+    scenarioDescription.textContent = "Vous avez changé la population ou les candidats d’un scénario.";
+    scenarioAssumptions.textContent = "Les changements sont pris en compte dans les résultats. « Réinitialiser » restaure le scénario de départ.";
     scenarioPhotoCredits.hidden = true;
     scenarioSource.hidden = true;
     return;
@@ -262,7 +262,7 @@ function renderPopulation() {
 function renderPopulationInspector() {
   const bloc = blocs.find(({ id }) => id === selectedPopulationBlocId);
   if (!bloc) {
-    populationInspector.innerHTML = `<p>Sélectionnez un bloc pour lire ses préférences.</p>`;
+    populationInspector.innerHTML = `<p>Cliquez sur un bloc pour voir ses préférences.</p>`;
     return;
   }
   const ranking = bloc.ranking.map((id, index) => `
@@ -500,13 +500,13 @@ function renderComparisonSummary(comparisonData) {
   comparisonBanner.hidden = false;
   comparisonLabel.textContent = `${comparisonSnapshot.name} → ${currentScenarioName()}`;
   if (!comparisonData) {
-    comparisonSummary.innerHTML = `<strong>Complétez la configuration pour comparer les résultats.</strong>`;
+    comparisonSummary.innerHTML = `<strong>Terminez la configuration pour comparer les résultats.</strong>`;
     return;
   }
 
   const changed = Object.values(comparisonData).filter(({ changed: hasChanged }) => hasChanged);
   if (changed.length === 0) {
-    comparisonSummary.innerHTML = `<strong>Aucun vainqueur ne change.</strong><span>La variante conserve les mêmes issues pour les sept méthodes.</span>`;
+    comparisonSummary.innerHTML = `<strong>Aucun vainqueur ne change.</strong><span>Les sept méthodes donnent les mêmes vainqueurs.</span>`;
     return;
   }
   comparisonSummary.innerHTML = `
@@ -528,7 +528,7 @@ function toggleComparison() {
   if (!comparisonSnapshot) {
     const errors = validateProfile(candidates, blocs);
     if (errors.length > 0) {
-      comparisonSummary.innerHTML = `<strong>Complétez la population avant de créer une comparaison.</strong>`;
+      comparisonSummary.innerHTML = `<strong>Terminez la population avant de comparer.</strong>`;
       return;
     }
     comparisonSnapshot = snapshotState();
@@ -548,8 +548,8 @@ function renderResults() {
   validationMessage.textContent = errors.join(" ");
 
   if (errors.length > 0) {
-    comparisonSummary.innerHTML = `<strong>Complétez la population pour afficher la comparaison.</strong>`;
-    resultsElement.innerHTML = `<div class="results-empty">Complétez la population et les préférences pour afficher les résultats.</div>`;
+    comparisonSummary.innerHTML = `<strong>Terminez la population pour afficher la comparaison.</strong>`;
+    resultsElement.innerHTML = `<div class="results-empty">Terminez la population et les préférences pour voir les résultats.</div>`;
     return;
   }
 
@@ -561,11 +561,11 @@ function renderResults() {
   const methodCards = [
     resultCard("Pluralité", "1er choix", counts.plurality.winners, [], "Voix de premier choix.", null, comparisonData?.plurality, renderVoteCountDistribution(pluralityRows), "plurality"),
     resultCard("Deux tours", counts.twoRound.secondRound ? "second tour" : "tour unique", counts.twoRound.winners, [], counts.twoRound.note, null, comparisonData?.twoRound, renderTwoRoundDistribution(counts.twoRound), "twoRound"),
-    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, [], `${counts.instantRunoff.rounds.length} tour${counts.instantRunoff.rounds.length > 1 ? "s" : ""} de décompte; transferts successifs.`, null, comparisonData?.instantRunoff, renderInstantRunoffDistribution(counts.instantRunoff.rounds), "instantRunoff"),
+    resultCard("Vote alternatif", "IRV", counts.instantRunoff.winners, [], `${counts.instantRunoff.rounds.length} tours de décompte, avec transferts de voix.`, null, comparisonData?.instantRunoff, renderInstantRunoffDistribution(counts.instantRunoff.rounds), "instantRunoff"),
     resultCard("Approbation", `top ${approvalCount}`, counts.approval.winners, [], "Chaque bloc approuve ses N premiers.", null, comparisonData?.approval, renderApprovalDistribution(counts.approval.totals), "approval"),
     resultCard("Borda", "points", counts.borda.winners, [], "N − 1 points au 1er rang, puis 0 au dernier.", null, comparisonData?.borda, renderBordaDistribution(counts.borda), "borda"),
-    resultCard("Condorcet", "Copeland", counts.condorcet.winners, [], counts.condorcet.condorcetWinners.length > 0 ? "Vainqueur de Condorcet : bat chacun en duel." : "Pas de vainqueur de Condorcet; Borda départage les scores de Copeland à égalité.", null, comparisonData?.condorcet, renderCondorcetMatrix(counts.condorcet.pairwise), "condorcet"),
-    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, [], counts.majorityJudgment.tieBreakRounds > 0 ? `Médiane la plus basse en cas de nombre pair; départage en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "La mention médiane la plus basse départage le nombre pair de bulletins.", null, comparisonData?.majorityJudgment, renderMajorityJudgmentDistribution(counts.majorityJudgment), "majorityJudgment"),
+    resultCard("Condorcet", "Copeland", counts.condorcet.winners, [], counts.condorcet.condorcetWinners.length > 0 ? "Ce candidat bat tous les autres en duel." : "Pas de vainqueur de Condorcet. Borda départage les scores de Copeland.", null, comparisonData?.condorcet, renderCondorcetMatrix(counts.condorcet.pairwise), "condorcet"),
+    resultCard("Jugement majoritaire", "mention médiane", counts.majorityJudgment.winners, [], counts.majorityJudgment.tieBreakRounds > 0 ? `La mention médiane est départagée en ${counts.majorityJudgment.tieBreakRounds} étape${counts.majorityJudgment.tieBreakRounds > 1 ? "s" : ""}.` : "Pour un nombre pair de bulletins, la mention médiane la plus basse est retenue.", null, comparisonData?.majorityJudgment, renderMajorityJudgmentDistribution(counts.majorityJudgment), "majorityJudgment"),
   ];
   resultsElement.innerHTML = methodCards.join("");
 }
